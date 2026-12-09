@@ -4,6 +4,8 @@ Utility functions needed by functions/methods in the package
 import os
 from numba import njit
 import numpy as np
+_F128 = getattr(np, "float128", None)
+_C256 = getattr(np, "complex256", None)
 import shutil as sh
 import sympy as sp
 from sympy.utilities.lambdify import lambdify
@@ -65,7 +67,7 @@ class conditional_njit():
 		self.precision = precision
 
 	def __call__(self, func):
-		if self.precision in (np.float128, np.complex256):
+		if self.precision in (_F128, _C256):
 			return func
 		return njit(func)
 
@@ -110,12 +112,12 @@ def __to_njit_function_k(sf, hsymbols, kx, ky, dtype=np.complex128):
 	contains_k = bool(sf.free_symbols.intersection(kset))
 	if contains_k:
 		# All free Hamiltonian symbols get function parameters
-		if dtype == np.complex256:
+		if dtype == _C256:
 			return lambdify(list(hsymbols), sf, np)
 		return njit(lambdify(list(hsymbols), sf, np))
 	# Here we have non k variables in sf. Expand sf by 0*kx*ky
 	sf = sf + kx*ky*sp.UnevaluatedExpr(0)
-	if dtype == np.complex256:
+	if dtype == _C256:
 		return lambdify(list(hsymbols), sf, np)
 	return njit(lambdify(list(hsymbols), sf, np))
 
@@ -127,12 +129,12 @@ def __to_njit_function_kp(sf, hsymbols, kx, ky, kxp, kyp, dtype=np.complex128):
 	contains_k = bool(sf.free_symbols.intersection(kset))
 	if contains_k:
 		# All free Hamiltonian symbols get function parameters
-		if dtype == np.complex256:
+		if dtype == _C256:
 			return lambdify(list(hsymbols), sf, np)
 		return njit(lambdify(list(hsymbols), sf, np))
 
 	sf = sf + kx*ky*kxp*kyp*sp.UnevaluatedExpr(0)
-	if dtype == np.complex256:
+	if dtype == _C256:
 		return lambdify(list(hsymbols), sf, np)
 	return njit(lambdify(list(hsymbols), sf, np))
 

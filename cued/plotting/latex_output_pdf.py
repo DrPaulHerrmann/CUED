@@ -4,7 +4,10 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 from mpl_toolkits.axes_grid1 import make_axes_locatable
 import shutil
-import tikzplotlib
+try:
+    import tikzplotlib
+except ImportError:
+    tikzplotlib = None
 
 from cued.plotting.colormap import whitedarkjet
 from cued.plotting import contourf_remove_white_lines, label_inner, init_matplotlib_config, unit, symb
